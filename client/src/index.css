@@ -1,0 +1,97 @@
+@import "katex/dist/katex.min.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.nova-gradient-text {
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nova-gradient-bg {
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+}
+
+.nova-orb {
+  background:
+    radial-gradient(circle at 30% 28%, rgba(56, 189, 248, 0.95) 0%, transparent 45%),
+    radial-gradient(circle at 72% 70%, rgba(168, 85, 247, 0.9) 0%, transparent 50%),
+    linear-gradient(135deg, #1d4ed8, #7c3aed);
+  box-shadow: 0 0 60px rgba(99, 102, 241, 0.45);
+}
+
+@keyframes novaPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.09); opacity: 1; }
+}
+.animate-nova-pulse {
+  animation: novaPulse 1.5s ease-in-out infinite;
+}
+
+/* Clean Markdown styling */
+.nova-prose pre {
+  background: #0b0f1e;
+  border: 1px solid rgba(148, 163, 224, 0.16);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.nova-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+}
+.nova-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9em;
+}
+.nova-prose th, .nova-prose td {
+  border: 1px solid rgba(148, 163, 224, 0.2);
+  padding: 8px 12px;
+  text-align: left;
+}
+.nova-prose th {
+  background: rgba(99, 102, 241, 0.12);
+}
+.nova-prose ul, .nova-prose ol {
+  padding-left: 1.4rem;
+  margin: 8px 0;
+}
+.nova-prose p {
+  margin: 0 0 10px;
+}
+.nova-prose p:last-child {
+  margin-bottom: 0;
+}
+.nova-prose h1, .nova-prose h2, .nova-prose h3 {
+  font-weight: 700;
+  margin: 14px 0 6px;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+
+/* Code highlight token colors */
+.hljs-keyword { color: #c084fc; font-weight: 600; }
+.hljs-string { color: #34d399; }
+.hljs-comment { color: #64748b; font-style: italic; }
+.hljs-number { color: #fb923c; }
+.hljs-title, .hljs-function { color: #60a5fa; }
