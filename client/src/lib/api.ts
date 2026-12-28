@@ -208,7 +208,7 @@ export async function sendAiMessage({
     return;
   }
 
-  throw new Error('No AI provider connected yet. Open Settings → AI Connection to enter your HTTPS backend URL or your own personal Gemini API key.');
+  throw new Error('No AI provider connected yet. Open Settings → AI Models & Connection to enter your HTTPS backend URL or your own personal Gemini API key, then tap Apply Connection.');
 }
 
 export async function generateAiImage({

@@ -61,7 +61,8 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
-            TAG="v1.0.0"
+            VER=$(grep -oE 'versionName "[^"]+"' client/android/app/build.gradle | head -n1 | cut -d'"' -f2)
+            TAG="v${VER:-1.0.1}"
           fi
           APK_NAME="NOVA-AI-${TAG}.apk"
           cp client/android/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"

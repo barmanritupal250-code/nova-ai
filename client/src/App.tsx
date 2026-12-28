@@ -375,6 +375,14 @@ export default function App() {
                         </div>
                       ) : null}
                       {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.content}</p> : <MarkdownMessage content={m.content || (streaming ? '...' : '')} />}
+                      {m.error && /No AI provider connected|API key/i.test(m.content) && (
+                        <button
+                          onClick={() => setPage('settings')}
+                          className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full nova-gradient-bg text-white text-xs font-semibold"
+                        >
+                          <Settings className="w-3.5 h-3.5" /> Open Settings to Connect AI
+                        </button>
+                      )}
                       {m.citations?.length ? (
                         <div className="mt-3 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
                           <span className="text-[10px] uppercase tracking-wider text-cyan-400 w-full">Verified Web Sources</span>

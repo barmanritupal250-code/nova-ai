@@ -313,7 +313,9 @@ export const SettingsPage: React.FC<{
   const [serverUrl, setServerUrl] = useState(getApiBase());
   const [geminiKey, setGeminiKey] = useState(getPersonalGeminiKey());
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => getVoices());
+  const [showKey, setShowKey] = useState(false);
   const [notice, setNotice] = useState('');
+  const hasAnyActiveModel = models.some((m) => m.available);
 
   useEffect(() => {
     const sync = () => setVoices(getVoices());
@@ -322,12 +324,51 @@ export const SettingsPage: React.FC<{
     return () => window.speechSynthesis?.removeEventListener?.('voiceschanged', sync);
   }, []);
 
-  const flash = (m: string) => { setNotice(m); setTimeout(() => setNotice(''), 2500); };
+  const flash = (m: string) => { setNotice(m); setTimeout(() => setNotice(''), 3000); };
+  const applyConnection = () => {
+    setApiBase(serverUrl);
+    setPersonalGeminiKey(geminiKey);
+    onRefreshModels();
+  };
 
   return (
     <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-4">
       <h1 className="text-xl font-bold">Settings</h1>
       {notice && <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 px-4 py-2 text-xs">{notice}</div>}
+
+      <div className="rounded-2xl bg-[#13172b] border border-white/10 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="font-semibold text-sm text-indigo-300">AI Models & Connection</h2>
+          <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${hasAnyActiveModel ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-amber-500/15 border-amber-500/35 text-amber-300'}`}>
+            {hasAnyActiveModel ? '● AI Connected' : '● Key Needed'}
+          </span>
+        </div>
+        <div className="space-y-2">
+          <label className="block text-xs space-y-1"><span className="text-slate-400">Personal Gemini API Key (saved ONLY on this device)</span>
+            <div className="flex gap-2">
+              <input type={showKey ? 'text' : 'password'} value={geminiKey} onChange={(e) => setGeminiKey(e.target.value)} placeholder="Paste your Google AI Studio Gemini API key" className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10 text-xs" />
+              <button type="button" onClick={() => setShowKey((s) => !s)} className="px-3 py-2 rounded-xl bg-white/10 text-[11px] shrink-0 hover:bg-white/20">{showKey ? 'Hide' : 'Show'}</button>
+            </div>
+            <p className="text-[11px] text-slate-500">Get a free key from Google AI Studio (aistudio.google.com/apikey). Works with AIza... and AQ... keys.</p>
+          </label>
+          <label className="block text-xs space-y-1 pt-1"><span className="text-slate-400">OR Backend Server URL (for production server mode)</span>
+            <input value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} placeholder="https://your-nova-backend.example.com" className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10 text-xs" />
+          </label>
+          <button onClick={() => { applyConnection(); flash(geminiKey.trim() || serverUrl.trim() ? 'Connection saved! Return to Chat to start talking.' : 'Connection cleared.'); }} className="px-4 py-2 rounded-full nova-gradient-bg text-white text-xs font-semibold">Apply Connection</button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+          <label className="text-xs space-y-1"><span className="text-slate-400">Default Model</span>
+            <select value={draft.defaultModel} onChange={(e) => setDraft({ ...draft, defaultModel: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10">
+              {models.filter((m) => m.type === 'chat').map((m) => <option key={m.id} value={m.id}>{m.name} ({m.provider}) {m.available ? '✓' : ''}</option>)}
+            </select>
+          </label>
+          <label className="text-xs space-y-1"><span className="text-slate-400">Response Style</span>
+            <select value={draft.responseStyle} onChange={(e) => setDraft({ ...draft, responseStyle: e.target.value as any })} className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10">
+              <option value="concise">Concise</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option>
+            </select>
+          </label>
+        </div>
+      </div>
 
       <div className="rounded-2xl bg-[#13172b] border border-white/10 p-4 space-y-3">
         <h2 className="font-semibold text-sm text-indigo-300">Appearance & Language</h2>
@@ -347,31 +388,6 @@ export const SettingsPage: React.FC<{
               {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
             </select>
           </label>
-        </div>
-      </div>
-
-      <div className="rounded-2xl bg-[#13172b] border border-white/10 p-4 space-y-3">
-        <h2 className="font-semibold text-sm text-indigo-300">AI Models & Connection</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="text-xs space-y-1"><span className="text-slate-400">Default Model</span>
-            <select value={draft.defaultModel} onChange={(e) => setDraft({ ...draft, defaultModel: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10">
-              {models.filter((m) => m.type === 'chat').map((m) => <option key={m.id} value={m.id}>{m.name} ({m.provider}) {m.available ? '✓' : ''}</option>)}
-            </select>
-          </label>
-          <label className="text-xs space-y-1"><span className="text-slate-400">Response Style</span>
-            <select value={draft.responseStyle} onChange={(e) => setDraft({ ...draft, responseStyle: e.target.value as any })} className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10">
-              <option value="concise">Concise</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option>
-            </select>
-          </label>
-        </div>
-        <div className="space-y-2 pt-2 border-t border-white/10">
-          <label className="block text-xs space-y-1"><span className="text-slate-400">Backend Server URL (recommended for production)</span>
-            <input value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} placeholder="https://your-nova-backend.example.com" className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10 text-xs" />
-          </label>
-          <label className="block text-xs space-y-1"><span className="text-slate-400">Personal Gemini API Key (optional, saved ONLY on this device)</span>
-            <input type="password" value={geminiKey} onChange={(e) => setGeminiKey(e.target.value)} placeholder="Paste your personal Google AI Studio key" className="w-full px-3 py-2 rounded-xl bg-[#0b0f1e] border border-white/10 text-xs" />
-          </label>
-          <button onClick={() => { setApiBase(serverUrl); setPersonalGeminiKey(geminiKey); onRefreshModels(); flash('Connection settings updated!'); }} className="px-4 py-1.5 rounded-full bg-white/10 text-xs hover:bg-white/20">Apply Connection</button>
         </div>
       </div>
 
@@ -403,7 +419,7 @@ export const SettingsPage: React.FC<{
         </div>
       </div>
 
-      <button onClick={() => { onSave(draft); flash('All settings saved!'); }} className="px-6 py-2.5 rounded-full nova-gradient-bg text-white text-sm font-semibold">Save Settings</button>
+      <button onClick={() => { applyConnection(); onSave(draft); flash('All settings & connection saved!'); }} className="px-6 py-2.5 rounded-full nova-gradient-bg text-white text-sm font-semibold">Save Settings</button>
     </div>
   );
 };
